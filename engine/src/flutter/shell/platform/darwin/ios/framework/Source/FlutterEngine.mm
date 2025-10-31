@@ -386,6 +386,14 @@ NSString* const kFlutterApplicationRegistrarKey = @"io.flutter.flutter.applicati
   self.platformView->DispatchPointerDataPacket(std::move(packet));
 }
 
+- (BOOL)platformViewShouldAcceptGestureAtTouchBeganLocation:(flutter::PointData)location
+                                                     viewId:(uint64_t)viewId {
+  if (!self.platformView) {
+    return NO;
+  }
+  return self.platformView->EmbeddedViewShouldAcceptGesture(viewId, location);
+}
+
 - (void)installFirstFrameCallback:(void (^)(void))block {
   if (!self.platformView) {
     return;
@@ -1638,7 +1646,7 @@ static void SetEntryPoint(flutter::Settings* settings, NSString* entrypoint, NSS
                      withId:(NSString*)factoryId {
   [self registerViewFactory:factory
                                 withId:factoryId
-      gestureRecognizersBlockingPolicy:FlutterPlatformViewGestureRecognizersBlockingPolicyEager];
+      gestureRecognizersBlockingPolicy:FlutterPlatformViewGestureRecognizersBlockingPolicyHitTest];
 }
 
 - (void)registerViewFactory:(NSObject<FlutterPlatformViewFactory>*)factory
